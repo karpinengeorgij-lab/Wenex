@@ -1,7 +1,6 @@
-// Ключи облачной базы Supabase (Project Settings → API).
-// Пока поля пустые, сайт хранит списки только в браузере устройства.
-// Ключ "anon public" можно хранить открыто: доступ ограничивают правила в базе.
+// Облачная база Supabase. Ключ anon public можно хранить открыто:
+// доступ ограничивают правила в базе (supabase.sql).
 window.VESHI_CFG={
-  supabaseUrl:'',
-  supabaseKey:''
+  supabaseUrl:'https://huddohcsanuluqbzwgxv.supabase.co',
+  supabaseKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1ZGRvaGNzYW51bHVxYnp3Z3h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMDEzNzAsImV4cCI6MjExMTg3NzM3MH0.0UCKm_XilylD3406L5tUAteaxBAfM0YnFaHUF9CLpNA'
 };

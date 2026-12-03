@@ -4,6 +4,7 @@ create table if not exists profiles(
   body jsonb not null,
   updated_at timestamptz default now()
 );
+grant select, insert, update, delete on profiles to anon, authenticated;
 alter table profiles enable row level security;
 drop policy if exists "profiles read" on profiles;
 drop policy if exists "profiles insert" on profiles;

@@ -2,7 +2,7 @@
 
 Мини-сайт для списков вещей с картинками: коллаж на металлической сетке с прищепками, стикеры, темы оформления, аккаунты по паролю.
 
-Сайт: https://karpinengeorgij-lab.github.io/Wenex/veshichki/
+Сайт: https://wenexluxur.github.io/veshichki/
 
 ## Где хранятся данные
 
