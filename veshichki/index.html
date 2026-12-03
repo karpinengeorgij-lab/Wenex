@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мои вещички</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Мои вещички</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&family=Amatic+SC:wght@700&family=Marck+Script&family=PT+Mono&family=Playfair+Display:ital,wght@0,700;1,600&family=Inter:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style id="st">
 /* VOICE: тёплый, игрушечный, как личный блокнот
@@ -538,6 +538,10 @@ button:focus-visible,.tab:focus-visible{outline:2px solid var(--pink);outline-of
 .cf a.lnk2{display:grid;place-items:center;text-decoration:none;color:inherit}
 [data-style=goth] .pcx a.lnk,[data-style=night] .pcx a.lnk{background:#1a1418e6;color:#e6dcc6}
 [data-style=cube] .pcx a.lnk{border-radius:0;box-shadow:0 0 0 2px #1f2a1a}
+
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){input,textarea,select{font-size:16px!important}}
+.c3d,.csky,.cfx,.leaves,.nclouds{will-change:transform;contain:layout paint style}
 </style>
 </head><body>
 <div id="app" class="wrap">
@@ -681,11 +685,13 @@ function place(L){
 }
 function maxZ(L){return Math.max(0,...[...L.items,...L.stickers,...L.texts].map(o=>num(o.z)))}
 function boardH(L){return Math.max(760,...L.items.map(o=>num(o.y)+170*num(o.s,1)+120),...L.stickers.map(o=>num(o.y)+140),...L.texts.map(o=>num(o.y)+120),...L.doodles.flatMap(d=>d.p.map(p=>num(p[1])+80)))}
-// Ссылка вещи: только http/https, без пробелов; голый домен получает https://
-function safeLink(raw){let v=String(raw||'').trim();if(!v)return '';if(/\s/.test(v))return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');
-  try{const u=new URL(v);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';if(!u.hostname.includes('.'))return '';return u.href}catch(e){return ''}}
+// Ссылка вещи: адрес http/https открывается как есть, любой другой текст превращается в поиск Google
+function safeUrl(v){if(/\s/.test(v))return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');
+  try{const u=new URL(v);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';if(!u.hostname.includes('.')||/^\./.test(u.hostname)||/\.$/.test(u.hostname))return '';return u.href}catch(e){return ''}}
+function safeLink(raw){const v=String(raw||'').trim().slice(0,600);if(!v)return '';return safeUrl(v)||'https://www.google.com/search?q='+encodeURIComponent(v)}
+const isSearch=h=>h.startsWith('https://www.google.com/search?q=');
 const LNKI='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M10 14 20 4M14 4h6v6M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const linkA=(i,cls)=>{const h=safeLink(i.link);return h?`<a class="${cls}" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ссылку">${LNKI}</a>`:''};
+const linkA=(i,cls)=>{const h=safeLink(i.link);return h?`<a class="${cls}" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${isSearch(h)?'Найти в Google':'Открыть ссылку'}">${LNKI}</a>`:''};
 const LAYER={s:100000},zOf=(o,k)=>num(o.z)+(LAYER[k]||0);
 const tf=(o,k)=>`left:${num(o.x)}px;top:${num(o.y)}px;transform:translate(-50%,-50%) rotate(${num(o.r)}deg) scale(${num(o.s,1)});z-index:${zOf(o,k)};--is:${(1/num(o.s,1)).toFixed(3)}`;
 const handles='<i class="h hr" data-h="rot"></i><i class="h hs" data-h="size"></i>';
@@ -775,7 +781,7 @@ function ffPage(){
   const flies=Array.from({length:9+Math.floor(Math.random()*3)},(_,i)=>{const el=document.createElement('i');box.appendChild(el);
     return {el,x:Math.random()*W(),y:Math.random()*Hh(),a:Math.random()*6.28,v:12+Math.random()*14,ph:Math.random()*6.28,life:0,born:-Math.random()*8}});
   ffs={box,flies};let last=performance.now();
-  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(SCRL.on){ffraf=requestAnimationFrame(step);return}
     for(const f of flies){f.life+=dt;
       if(!calm){f.a+=(Math.random()-.5)*1.6*dt+Math.sin(now/1300+f.ph)*.4*dt;f.x+=Math.cos(f.a)*f.v*dt;f.y+=Math.sin(f.a)*f.v*dt*.7}
       const out=f.x<-30||f.x>W()+30||f.y<-30||f.y>Hh()+30;
@@ -799,7 +805,7 @@ function batsPage(){
   const list=Array.from({length:12},mk);bats={box,list};let last=performance.now();
   const pickBtn=()=>{const bs=[...document.querySelectorAll('#app .tool,#app .primary,#app .gear,#app .tab,#app .seg')].filter(b=>{const r=b.getBoundingClientRect();return r.width>30&&r.top>30&&r.bottom<innerHeight-10&&r.left>0&&r.right<innerWidth&&!list.some(o=>o.perch&&o.perch.el===b)});
     if(!bs.length)return null;const el=bs[Math.floor(Math.random()*bs.length)];return {el,fx:rnd(.25,.75)}};
-  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(SCRL.on){braf=requestAnimationFrame(step);return}
     if($('#modal')&&!$('#modal').hidden){braf=requestAnimationFrame(step);return}
     for(const b of list){b.t+=dt;
       if(b.mode==='fly'){
@@ -871,7 +877,7 @@ function forestPage(){
   const gs=cols.map((c,i)=>{const el=document.createElement('div');el.className='gnome walk';el.innerHTML=GNOME(c);box.appendChild(el);
     return {el,x:Math.random()*innerWidth,d:Math.random()<.5?-1:1,v:18+Math.random()*14,wait:0,t:2+Math.random()*6}});
   gn={box,gs};let last=performance.now();
-  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(SCRL.on){graf=requestAnimationFrame(step);return}
     for(const g of gs){
       if(g.wait>0){g.wait-=dt;if(g.wait<=0){g.el.classList.add('walk');if(Math.random()<.5)g.d*=-1}}
       else if(!calm){g.x+=g.d*g.v*dt;g.t-=dt;if(g.t<=0){g.wait=1.5+Math.random()*3;g.t=3+Math.random()*8;g.el.classList.remove('walk')}}
@@ -941,6 +947,9 @@ function gfx(R,SC,opt){const THREE=window.THREE;opt=opt||{};R.toneMapping=THREE.
   if(SC&&opt.envI!=null){const k=opt.envI;R.userData.envI=k}}
 function perf(R,dt,SC){const u=R.userData;if(!u||!u.dpr)return;if(SC&&u.envI!=null&&!u.envDone){u.envDone=1;SC.traverse(o=>{const m=o.material;(Array.isArray(m)?m:[m]).forEach(m=>{if(m&&m.isMeshStandardMaterial)m.envMapIntensity=u.envI})})}
   u.ema=u.ema*.95+dt*.05;u.t+=dt;if(u.t>2){u.t=0;const THREE=window.THREE;if(u.ema>.026&&u.dpr>1){u.dpr=Math.max(1,u.dpr-.25)}else if(u.ema<.0175&&u.dpr<Math.min(devicePixelRatio||1,2)){u.dpr=Math.min(Math.min(devicePixelRatio||1,2),u.dpr+.25)}else return;const sz=R.getSize(new THREE.Vector2());R.setPixelRatio(u.dpr);R.setSize(sz.x,sz.y,false)}}
+const SCRL={on:false,t:0};addEventListener('scroll',()=>{SCRL.on=true;clearTimeout(SCRL.t);SCRL.t=setTimeout(()=>{SCRL.on=false},180)},{passive:true,capture:true});
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 let T3=null,threeP=null;
 function load3(cb){if(window.THREE)return cb();if(!threeP)threeP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});threeP.then(cb,()=>{})}
 function sync3D(){const t=th(),want=['cute','back','forest','night','goth','cube','office'].includes(t);if(T3&&T3.t!==t){T3.stop();T3=null}if(!want||T3)return;load3(()=>{if(th()!==t||T3)return;try{T3=make3D(t)}catch(e){console.warn('3d',e)}})}
@@ -1224,7 +1233,7 @@ function make3D(t){
   }
   let raf=0,last=performance.now(),bowStop=cute?makeBows3D():null;
   document.documentElement.classList.add('has3d-'+t);
-  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden||SCRL.on)return;const dt=Math.min(.05,(now-last)/1000);last=now;
     perf(R,dt,SC);parts.forEach(g=>g.position.x=g.userData.fx*(hw-.4));if(SC.userData.water&&!calm)SC.userData.water.offset.x=(now/40000)%1;for(const a of actors)a.upd(a,dt,now);R.render(SC,cam)};
   raf=requestAnimationFrame(step);
   return {t,stop(){cancelAnimationFrame(raf);if(bowStop)bowStop();document.documentElement.classList.remove('bolt');removeEventListener('resize',fit);document.documentElement.classList.remove('has3d-'+t);R.dispose();cv.remove()}};
@@ -1245,7 +1254,7 @@ function makeBows3D(){
   const rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const B=Array.from({length:7},(_,i)=>{const g=mk(CL[i%CL.length]);SC.add(g);return {g,x:rnd(20,W-20),y:rnd(-H,0),v:rnd(26,48),ph:rnd(0,6),s:rnd(1.4,2),rx:rnd(-1,1),ry:rnd(-1,1)}});
   let raf=0,last=performance.now();
-  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden||SCRL.on)return;const dt=Math.min(.05,(now-last)/1000);last=now;
     for(const b of B){if(!calm)b.y+=b.v*dt;if(b.y>H-80){b.y=rnd(-160,-40);b.x=rnd(20,W-20);b.v=rnd(26,48)}
       const t=now/1000+b.ph;b.g.position.set(b.x+Math.sin(t*.9)*26,-b.y,0);b.g.scale.setScalar(b.s*Math.min(1,Math.max(0,(H-80-b.y)/80)));
       b.g.rotation.set(Math.sin(t*1.1)*.7+b.rx,t*b.ry*1.2,Math.sin(t*.8)*.5)}
@@ -1287,7 +1296,7 @@ function cubePage(){
   const sun=sky.querySelector('.csun'),moon=sky.querySelector('.cmoon');
   const CYC=window.__CYC||180,t0=performance.now()-CYC*1000*.08,mobs=[];CUBE.mobs=mobs;let next=3,last=performance.now();
   const place=(el,p)=>{el.style.transform=`translate(${(4+p*86).toFixed(2)}vw,${(42-Math.sin(p*Math.PI)*36).toFixed(2)}vh)`};
-  const step=now=>{cbraf=requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden)return;
+  const step=now=>{cbraf=requestAnimationFrame(step);if(SCRL.on){last=now;return}const dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden)return;
     let t=calm?.25:((now-t0)/1000/CYC)%1;
     const d=t<.56?1:t<.63?1-(t-.56)/.07:t<.92?0:(t-.92)/.08;CUBE.d=d;
     sky.style.setProperty('--n',(1-d).toFixed(3));H.classList.toggle('cnite',d<.5);
@@ -1400,7 +1409,7 @@ function make3DCube(){
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cD=new THREE.Color(0xdff2ff),cN=new THREE.Color(0x3a4a80),sD=new THREE.Color(0xfff4d8),sN=new THREE.Color(0x8fa6ff);
   let raf=0,last=performance.now();document.documentElement.classList.add('has3d-cube');
-  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;const d=CUBE.d,n=1-d;
+  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden||SCRL.on)return;const dt=Math.min(.05,(now-last)/1000);last=now;const d=CUBE.d,n=1-d;
     hemi.intensity=.3+.6*d;hemi.color.copy(cN).lerp(cD,d);sun.intensity=.18+.7*d;sun.color.copy(sN).lerp(sD,d);
     torches.forEach(T=>{T.pl.intensity=n*1.4*(1+Math.sin(now/90+T.ph)*.08);T.fl.material.emissiveIntensity=.6+n*1.4});
     const lim=Math.max(1.5,hw-.6);
@@ -1617,7 +1626,7 @@ function make3DStatue(){
   const foot=(p,Sl,lift)=>{const S=.62;if(p<S){const q=p/S;return {z:Sl/2-q*Sl,y:0,roll:lerp(-.18,.38,ss(Math.max(0,(q-.55)/.45)))-(q<.12?(.12-q)*1.2:0)}}
     const q=(p-S)/(1-S);return {z:-Sl/2+ss(q)*Sl,y:Math.sin(q*Math.PI)*lift,roll:lerp(.35,-.18,ss(q))}};
   const st={x:0,dir:1,mode:'walk',t:0,ph:0,spd:1,ry:Math.PI/2*.85,pose:0};const VMAX=.36,TC=1.05;let raf=0,last=performance.now();
-  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;const Lm=Math.max(.8,hw-.7);
+  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden||SCRL.on)return;const dt=Math.min(.05,(now-last)/1000);last=now;const Lm=Math.max(.8,hw-.7);
     if(calm&&st.mode!=='pose'){st.mode='pose';st.x=Math.min(Lm*.6,1.2);st.pose=1}
     let Sl=0,lift=0,stand=0;
     if(st.mode==='walk'){const rem=Lm-st.dir*st.x;st.spd=Math.min(st.spd+dt*1.2,Math.max(.12,Math.min(1,rem/.45)));st.x+=st.dir*VMAX*st.spd*dt;st.ph+=dt/TC*(.55+.45*st.spd);Sl=VMAX*TC*.62*st.spd;lift=.05*(.4+.6*st.spd);
@@ -1662,7 +1671,7 @@ function make3DGoth(){
     return {g,L,R:Rw}};
   const B=[];SC.userData=B;
   let raf=0;document.documentElement.classList.add('has3d-goth');
-  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden||!bats)return;
+  const step=now=>{raf=requestAnimationFrame(step);if(document.hidden||!bats||SCRL.on)return;
     while(B.length<bats.list.length){const b=mk();SC.add(b.g);B.push(b)}
     bats.list.forEach((o,i)=>{const b=B[i];const sit=o.mode==='sit';b.g.position.set(o.x,-o.y,0);const z=o.sz||1;b.g.scale.set(.85*z*(o.f||1),.85*z,.85*z);
       const fl=sit?0:Math.sin(now/45+i)*.9;b.L.rotation.set(0,sit?0:.5*Math.abs(fl),sit?-1.25:fl);b.R.rotation.set(0,sit?0:-.5*Math.abs(fl),sit?1.25:-fl);b.L.scale.set(1,sit?.6:1,1);b.R.scale.set(1,sit?.6:1,1);
@@ -1704,7 +1713,7 @@ function backPage(){
     const el=document.createElement('div');el.className='mon go m-'+k;M.svg=`<img src="${STKBASE}toy/mon.webp" alt="" draggable="false">`;el.style.width=M.w+'px';el.style.height=M.h+'px';el.style.marginLeft=-M.w/2+'px';el.innerHTML=M.svg;box.appendChild(el);
     const d=Math.random()<.5?1:-1;mons.push({k,el,d,x:d>0?-M.w:innerWidth+M.w,v:M.v*rnd(.8,1.2),t:0,stop:k==='near'&&Math.random()<.7?rnd(.3,.7):-1,wait:0})};
   bk={box};
-  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(SCRL.on){bkraf=requestAnimationFrame(step);return}
     for(const b of balls){if(!calm)b.y+=b.v*dt;if(b.y>innerHeight+90){b.y=rnd(-160,-90);b.x=rnd(20,innerWidth-20);b.v=rnd(28,55)}
       b.el.style.transform=`translate(${(b.x+Math.sin(now/900+b.ph)*18).toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${(Math.sin(now/700+b.ph)*8).toFixed(1)}deg)`}
     gap-=dt;if(gap<=0&&mons.length<2){spawn();gap=mons.length>1?rnd(6,12):rnd(1.5,5)}
@@ -1748,7 +1757,7 @@ function cutePage(){
   const tw=['bear','doll1','doll2','doll3','dog'].map((n,i)=>{const el=document.createElement('div');el.className='gnome toy walk ptoy';el.style.height=[72,86,90,80,64][i]+'px';el.innerHTML=`<img src="${STKBASE}toy/${n}.webp" alt="" draggable="false">`;room.appendChild(el);
     return {el,x:rnd(30,innerWidth-30),d:Math.random()<.5?-1:1,v:rnd(16,30),wait:0,t:rnd(2,7),hop:i===2}});
   ck={box,room};let last=performance.now();
-  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(SCRL.on){ckraf=requestAnimationFrame(step);return}
     for(const b of bows){if(!calm)b.y+=b.v*dt;if(b.y>innerHeight-70){b.y=rnd(-140,-60);b.x=rnd(10,innerWidth-10);b.v=rnd(22,45)}
       const fade=Math.min(1,Math.max(0,(innerHeight-70-b.y)/80));
       b.el.style.opacity=fade.toFixed(2);
@@ -1791,7 +1800,7 @@ function grid(){
    ||`<div class="empty">${blob(c)}<p>${L.items.length?'Ничего не нашлось.':'Тут пока пусто. Добавь первую вещь, можно сразу с фоткой.'}</p>${L.items.length?'':'<button class="primary" data-act="additem">+ Добавить вещь</button>'}</div>`;
 }
 
-function doc(){return '<!DOCTYPE html>\n<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мои вещички</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&family=Amatic+SC:wght@700&family=Marck+Script&family=PT+Mono&family=Playfair+Display:ital,wght@0,700;1,600&family=Inter:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet"><style id="st">'+ST+'</style></head><body>\n'+SHELL+'\n<script id="state" type="application/json">'+JSON.stringify(S).replace(/</g,'\\u003c')+'<\/script>\n<script>'+SRC+'<\/script>\n</body></html>'}
+function doc(){return '<!DOCTYPE html>\n<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Мои вещички</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&family=Amatic+SC:wght@700&family=Marck+Script&family=PT+Mono&family=Playfair+Display:ital,wght@0,700;1,600&family=Inter:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet"><style id="st">'+ST+'</style></head><body>\n'+SHELL+'\n<script id="state" type="application/json">'+JSON.stringify(S).replace(/</g,'\\u003c')+'<\/script>\n<script>'+SRC+'<\/script>\n</body></html>'}
 function save(delay=1200){
   S.ts=Date.now();if(!acct)return;
   clearTimeout(wt);wt=setTimeout(flush,delay);
@@ -1822,10 +1831,10 @@ function openItem(it){
   ${pending.url?'<button type="button" class="mini" data-act="noimg">Убрать картинку</button>':''}
   <label for="nm">Название</label><input type="text" id="nm" required maxlength="80" value="${esc(it?it.name:'')}" placeholder="Например, тёплые носки">
   <label for="nt">Подпись от руки</label><textarea id="nt" maxlength="200" placeholder="Цвет, размер, где видела">${esc(it?it.note:'')}</textarea>
-  <label for="ln">Ссылка</label><input type="text" id="ln" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" value="${esc(it&&it.link||'')}" placeholder="https://… где купить или где видела">
+  <label for="ln">Ссылка</label><input type="text" id="ln" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" value="${esc(it&&it.link||'')}" placeholder="Ссылка или что искать в Google">
   <div class="row"><button type="button" class="ghost" data-act="close">Отмена</button><button class="primary" id="ok">Сохранить</button></div></form>`,
   async()=>{
-    const L=list(),name=$('#nm').value.trim();if(!name)return;const lraw=$('#ln').value.trim(),link=safeLink(lraw);if(lraw&&!link){toast('Это не похоже на ссылку');$('#ln').focus();return}
+    const L=list(),name=$('#nm').value.trim();if(!name)return;const link=$('#ln').value.trim().slice(0,600);
     $('#ok').disabled=true;$('#ok').textContent='Сохраняю…';
     let img=it?it.img:'';
     if(pending.clear)img='';
